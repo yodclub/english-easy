@@ -1,1 +1,89 @@
-
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1457a6">
+<title>English Easy</title>
+<style>
+:root{--blue:#1457a6;--pale:#edf5ff;--ink:#172235;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f7fb;color:var(--ink)}
+header{background:linear-gradient(135deg,#1457a6,#2788d8);color:white;padding:24px 18px 20px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;opacity:.92}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:12px;background:white;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px #15223810}
+nav button{border:0;background:#eef3f9;padding:10px 4px;border-radius:10px;font-size:13px;color:#344054}
+nav button.active{background:var(--blue);color:white}
+main{max-width:760px;margin:auto;padding:14px}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border-radius:16px;padding:17px;margin:0 0 13px;box-shadow:0 3px 14px #1722350b}
+h2{font-size:20px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}
+p{line-height:1.55}.muted{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font:inherit;margin:6px 0 10px;background:white}
+textarea{min-height:75px;resize:vertical}
+button.primary,.action{background:var(--blue);color:white;border:0;border-radius:10px;padding:11px 14px;font:inherit;cursor:pointer}
+button.secondary{background:var(--pale);color:var(--blue);border:0;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.word{font-size:23px;font-weight:700}.translation{font-size:18px;color:var(--blue);margin:5px 0}
+.chatlog{background:#f7f9fc;border-radius:12px;padding:10px;min-height:100px;margin:10px 0}
+.msg{padding:9px 11px;border-radius:12px;margin:7px 0;max-width:90%;white-space:pre-wrap}.bot{background:#e8f1ff}.user{background:#dcfce7;margin-left:auto}
+.choice{display:block;width:100%;text-align:left;background:#f5f7fa;border:1px solid #e4e7ec;padding:12px;border-radius:10px;margin:8px 0;font:inherit}
+footer{text-align:center;color:#98a2b3;font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<header><h1>🌟 English Easy</h1><p>ฝึกภาษาอังกฤษง่าย ๆ พร้อมคำแปลไทย</p></header>
+<nav>
+<button class="active" data-tab="chat">สนทนา</button>
+<button data-tab="translate">แปลภาษา</button>
+<button data-tab="lesson">บทเรียน</button>
+<button data-tab="quiz">แบบทดสอบ</button>
+</nav>
+<main>
+<section id="chat" class="panel active">
+<div class="card"><h2>💬 ฝึกสนทนาภาษาอังกฤษ</h2><p class="muted">เลือกสถานการณ์แล้วลองพิมพ์ตอบเป็นภาษาอังกฤษ ระบบนี้เป็นโหมดฝึกสนทนาตัวอย่าง ยังไม่ได้เชื่อมต่อ AI ออนไลน์</p>
+<select id="scenario"><option value="greet">ทักทายทั่วไป</option><option value="restaurant">สั่งอาหาร</option><option value="travel">เดินทาง</option></select>
+<div class="chatlog" id="chatlog"><div class="msg bot">Hello! How are you today?<br><span class="muted">สวัสดี วันนี้คุณเป็นอย่างไรบ้าง?</span></div></div>
+<input id="chatinput" placeholder="พิมพ์คำตอบภาษาอังกฤษ...">
+<button class="primary" onclick="sendChat()">ส่งคำตอบ</button>
+<button class="secondary" onclick="resetChat()">เริ่มใหม่</button>
+</div></section>
+<section id="translate" class="panel">
+<div class="card"><h2>🌐 คำแปลภาษาอังกฤษ–ไทย</h2><p class="muted">ตัวอย่างคำศัพท์และประโยคพื้นฐานในแอป</p>
+<input id="searchword" placeholder="ลองพิมพ์ เช่น hello, thank you, water">
+<button class="primary" onclick="translateWord()">ค้นหาคำแปล</button>
+<div id="translationResult" style="margin-top:14px"></div>
+<hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+<h3>ประโยคที่ใช้บ่อย</h3><div id="phrases"></div>
+</div></section>
+<section id="lesson" class="panel">
+<div class="card"><h2>📘 บทเรียนพื้นฐาน</h2><p class="muted">แตะปุ่มฟังเพื่อฝึกออกเสียง</p><div id="lessons"></div></div>
+</section>
+<section id="quiz" class="panel">
+<div class="card"><h2>📝 แบบทดสอบคำศัพท์</h2><div id="quizbox"></div><p id="score" class="muted"></p><button class="secondary" onclick="startQuiz()">เริ่มทำใหม่</button></div>
+</section>
+</main>
+<footer>English Easy · เวอร์ชันทดลองใช้งาน</footer>
+<script>
+const dict={
+"hello":["สวัสดี","เฮล-โล"],"hi":["สวัสดี","ไฮ"],"good morning":["อรุณสวัสดิ์","กูด มอร์นิง"],"thank you":["ขอบคุณ","แธงก์ ยู"],"thanks":["ขอบคุณ","แธงก์ส"],"please":["กรุณา / โปรด","พลีซ"],"sorry":["ขอโทษ","ซอ-รี"],"yes":["ใช่","เยส"],"no":["ไม่","โน"],"water":["น้ำ","วอ-เทอร์"],"food":["อาหาร","ฟูด"],"how are you":["คุณสบายดีไหม","ฮาว อาร์ ยู"],"i am fine":["ฉันสบายดี","ไอ แอม ไฟน์"],"goodbye":["ลาก่อน","กูด-บาย"],"help":["ช่วยด้วย / ความช่วยเหลือ","เฮลป์"],"how much":["ราคาเท่าไหร่","ฮาว มัช"],"where is the toilet":["ห้องน้ำอยู่ที่ไหน","แวร์ อิส เดอะ ทอย-เล็ท"],"i don't understand":["ฉันไม่เข้าใจ","ไอ โดนท์ อันเดอร์สแทนด์"]
+};
+const phraseList=[["What is your name?","คุณชื่ออะไร"],["My name is…","ฉันชื่อ…"],["I would like some water.","ฉันขอน้ำหน่อย"],["How much is this?","อันนี้ราคาเท่าไหร่"],["Can you help me?","คุณช่วยฉันได้ไหม"]];
+function speak(t){if(!('speechSynthesis'in window)){alert('อุปกรณ์นี้ไม่รองรับเสียงพูด');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+function translateWord(){let q=document.getElementById('searchword').value.trim().toLowerCase();let v=dict[q];document.getElementById('translationResult').innerHTML=v?`<div class="word">${q}</div><div class="translation">${v[0]}</div><p class="muted">คำอ่าน: ${v[1]}</p><button class="secondary" onclick="speak('${q.replace(/'/g,"\\'")}')">🔊 ฟังเสียง</button>`:'<p>ยังไม่มีคำนี้ในคลังคำศัพท์ ลองค้นคำว่า hello, thank you, water หรือ good morning</p>'}
+document.getElementById('searchword').addEventListener('keydown',e=>{if(e.key==='Enter')translateWord()});
+document.getElementById('phrases').innerHTML=phraseList.map(p=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><b>${p[0]}</b><br><span class="translation">${p[1]}</span><br><button class="secondary" onclick="speak(${JSON.stringify(p[0])})">🔊 ฟังเสียง</button></div>`).join('');
+const lessons=[["Hello","สวัสดี"],["My name is…","ฉันชื่อ…"],["Thank you","ขอบคุณ"],["I am fine","ฉันสบายดี"],["See you again","แล้วพบกันใหม่"]];
+document.getElementById('lessons').innerHTML=lessons.map((x,i)=>`<div style="padding:12px 0;border-bottom:1px solid #eee"><b>บทที่ ${i+1}: ${x[0]}</b><div class="translation">${x[1]}</div><button class="secondary" onclick="speak(${JSON.stringify(x[0])})">🔊 ฟังเสียงภาษาอังกฤษ</button></div>`).join('');
+const scenarios={greet:["Hello! How are you today?","What is your name?","Nice to meet you!"],restaurant:["Hello! What would you like to eat?","Would you like something to drink?","Here is your food. Enjoy!"],travel:["Hello! Where would you like to go?","Do you need a taxi?","Have a safe trip!"]};let step=0;
+function addMsg(t,cls){let d=document.createElement('div');d.className='msg '+cls;d.textContent=t;document.getElementById('chatlog').appendChild(d)}
+function sendChat(){let el=document.getElementById('chatinput'),v=el.value.trim();if(!v)return;addMsg(v,'user');el.value='';let replies=scenarios[document.getElementById('scenario').value];let response=replies[Math.min(step,replies.length-1)];step++;setTimeout(()=>addMsg(response,'bot'),250)}
+function resetChat(){step=0;document.getElementById('chatlog').innerHTML='<div class="msg bot">Hello! How are you today?<br><span class="muted">สวัสดี วันนี้คุณเป็นอย่างไรบ้าง?</span></div>'}
+document.getElementById('scenario').onchange=resetChat;
+const questions=[{q:"Hello แปลว่าอะไร?",a:["ขอบคุณ","สวัสดี","ลาก่อน"],c:1},{q:"Thank you แปลว่าอะไร?",a:["ขอโทษ","ใช่","ขอบคุณ"],c:2},{q:"Water แปลว่าอะไร?",a:["น้ำ","อาหาร","บ้าน"],c:0},{q:"Good morning แปลว่าอะไร?",a:["ราตรีสวัสดิ์","อรุณสวัสดิ์","ลาก่อน"],c:1},{q:"Sorry แปลว่าอะไร?",a:["ขอโทษ","สวัสดี","กรุณา"],c:0}];let qi=0,points=0;
+function startQuiz(){qi=0;points=0;showQuestion()}
+function showQuestion(){let box=document.getElementById('quizbox');if(qi>=questions.length){box.innerHTML=`<h3>ทำครบแล้ว! ได้ ${points} / ${questions.length} คะแนน</h3>`;document.getElementById('score').textContent='กดเริ่มทำใหม่เพื่อฝึกอีกครั้ง';return}let q=questions[qi];box.innerHTML=`<p class="muted">ข้อ ${qi+1} จาก ${questions.length}</p><h3>${q.q}</h3>`+q.a.map((a,i)=>`<button class="choice" onclick="answer(${i})">${a}</button>`).join('');document.getElementById('score').textContent='คะแนน: '+points}
+function answer(i){if(i===questions[qi].c)points++;qi++;showQuestion()}
+startQuiz();
+</script>
+</body></html>
